@@ -16,8 +16,7 @@ class DB {
     if (Environment.isWeb) {
       databaseFactoryOrNull = null;
       databaseFactory = databaseFactoryFfiWeb;
-    }
-    else if (Environment.isWindows || Environment.isLinux) {
+    } else if (Environment.isWindows || Environment.isLinux) {
       databaseFactoryOrNull = null;
       sqfliteFfiInit();
       databaseFactory = databaseFactoryFfi;
@@ -57,8 +56,10 @@ class DB {
         break;
       case 3:
         await db.execute('ALTER TABLE ${Constants.tableName} ADD ${Entry.categoriesKey} TEXT');
+        break;
       case 4:
         await db.execute('ALTER TABLE ${Constants.tableName} ADD ${Entry.urlKey} TEXT');
+        break;
     }
   }
 
