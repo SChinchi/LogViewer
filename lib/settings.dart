@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -37,16 +39,24 @@ class Settings {
 
   static Future<void> init() async {
     _prefs = await SharedPreferencesWithCache.create(cacheOptions: const SharedPreferencesWithCacheOptions());
-    logHeadLength = ValueNotifier(_prefs.getInt(keyLogHeadLength) ?? 25);
-    logTailLength = ValueNotifier(_prefs.getInt(keyLogTailLength) ?? 5);
-    useModManifest = ValueNotifier(_prefs.getBool(keyUseModManifest) ?? true);
-    useCutOffDate = ValueNotifier(_prefs.getBool(keyUseCutOffDate) ?? false);
-    cutOffDate = ValueNotifier(DateTime.tryParse(_prefs.getString(keyCutOffDate) ?? ''));
-    deprecatedAndOldWhitelist = ValueNotifier(_prefs.getStringList(keyDeprecatedAndOldWhitelist) ?? []);
-    problematicModlist = ValueNotifier(_prefs.getStringList(keyProblematicModlist) ?? []);
-    mentionAiMods = ValueNotifier(_prefs.getBool(keyMentionAiMods) ?? true);
-    consoleEventMaxLines = ValueNotifier(_prefs.getInt(keyConsoleEventMaxLines) ?? 7);
-    textSizeCopyThreshold = ValueNotifier(_prefs.getInt(keyTextSizeCopyThreshold) ?? 2000);
+    logHeadLength = ValueNotifier(max(0, _initValue(keyLogHeadLength, _prefs.getInt, 25)));
+    logTailLength = ValueNotifier(max(0, _initValue(keyLogTailLength, _prefs.getInt, 5)));
+    useModManifest = ValueNotifier(_initValue(keyUseModManifest, _prefs.getBool, true));
+    useCutOffDate = ValueNotifier(_initValue(keyUseCutOffDate, _prefs.getBool,false));
+    cutOffDate = ValueNotifier(DateTime.tryParse(_initValue(keyCutOffDate, _prefs.getString, '')));
+    deprecatedAndOldWhitelist = ValueNotifier(_initValue(keyDeprecatedAndOldWhitelist, _prefs.getStringList, []));
+    problematicModlist = ValueNotifier(_initValue(keyProblematicModlist, _prefs.getStringList, []));
+    mentionAiMods = ValueNotifier(_initValue(keyMentionAiMods, _prefs.getBool, true));
+    consoleEventMaxLines = ValueNotifier(max(0, _initValue(keyConsoleEventMaxLines, _prefs.getInt, 7)));
+    textSizeCopyThreshold = ValueNotifier(max(0, _initValue(keyTextSizeCopyThreshold, _prefs.getInt, 2000)));
+  }
+
+  static T _initValue<T>(String key, T? Function(String) func, T fallback) {
+    try {
+      return func(key) ?? fallback;
+    } catch (_) {
+      return fallback;
+    }
   }
 
   static Future<void> setLogHeadLength(int value) async {
