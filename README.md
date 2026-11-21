@@ -19,9 +19,10 @@ Available on:
 - Searchable filter for mods.
 - Flags deprecated/old/AI mods by checking their Thunderstore status.
 - Custom list for generally problematic mods.
-- Long-press selection for adding mods to white-/blacklists.
+- Long-press selection for adding mods to white-/blacklists or copying their Thunderstore page link.
 - Copy all filtered mods to clipboard.
 - Generate a profile code (does not include [patchers](https://github.com/SChinchi/LogViewer/issues/4)).
+- Compare the mod list against that of another log.
 
 ### Console UI
 
