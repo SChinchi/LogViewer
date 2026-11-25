@@ -141,12 +141,12 @@ class _FilePickerState extends State<_FilePicker>{
         if (loadingProvider.isLoading) {
           return;
         }
-        final file = await FilePicker.pickFile();
-        if (file != null) {
+        final result = await FilePicker.pickFiles(allowMultiple: false, withData: true);
+        if (result != null) {
           if (Environment.isWeb || Environment.isMobile) {
-            loadingProvider.loadFromBytes(await file.readAsBytes());
+            loadingProvider.loadFromBytes(result.files.first.bytes!);
           } else {
-            loadingProvider.loadFromFile(file.xFile.path);
+            loadingProvider.loadFromFile(result.files.first.xFile.path);
           }
           if (Environment.isMobile) {
             FilePicker.clearTemporaryFiles();

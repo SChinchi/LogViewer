@@ -175,9 +175,9 @@ class _ModListPageState extends State<ModListPage> with AutomaticKeepAliveClient
                           heroTag: 'mod_diff',
                           child: const Icon(Icons.compare_arrows_rounded),
                           onPressed: () async {
-                            final file = await FilePicker.pickFile();
-                            if (file != null) {
-                              var text = _loadText(await file.readAsBytes());
+                            final result = await FilePicker.pickFiles(allowMultiple: false, withData: true);
+                            if (result != null) {
+                              var text = _loadText(result.files.first.bytes!);
                               // We only scan the first 100 MB. A very long file may lead to more matches than
                               // the int max value, which can lead to an error. This size limit is more than
                               // generous for ensuring we are past any mod loading phase in the log file.
