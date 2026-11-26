@@ -50,12 +50,11 @@ Available on:
 
 ## How to build
 
-Follow the steps described in the Flutter [documentation](https://docs.flutter.dev/get-started/install) for your current environment.
+Install [Flutter](https://docs.flutter.dev/get-started/install) and any tools related to your target platform.
 
-Run `build_all.ps1` to generate release versions for any supported platforms which can be found in "build/binaries".
+- Flutter: Version 3.32.8 or lower. Later versions introduce a [bug](https://github.com/SChinchi/LogViewer/commit/a2237cd4daef0db7bc8fcd71495e5167be78e739) to the Windows build.
+- Windows: Visual Studio 2022 is required as 2026 is not supported by the Flutter target version.
+- Android: JDK 17 or 21 is also required. If you have several JDKs installed, select one with `flutter config --jdk-dir "C:\path\to\your\jdk"`.
+- Web: Run `dart run sqflite_common_ffi_web:setup` once from the repository root before your first web build.
 
-For the web you need to create the [sqlite binaries](https://pub.dev/packages/sqflite_common_ffi_web) first by running once:
-
-```
-dart run sqflite_common_ffi_web:setup
-```
+Running `.\build_all.ps1` from the repository root generates release builds for **all** supported platforms in the `build/binaries` directory.
