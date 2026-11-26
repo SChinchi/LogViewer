@@ -37,7 +37,7 @@ class ModManager extends ChangeNotifier {
 
   @override
   void dispose() {
-    Settings.useModManifest.removeListener(notifyListeners);
+    Settings.useModManifest.removeListener(updateModData);
     Settings.useCutOffDate.removeListener(updateModData);
     Settings.cutOffDate.removeListener(updateModData);
     Settings.deprecatedAndOldWhitelist.removeListener(updateModData);
