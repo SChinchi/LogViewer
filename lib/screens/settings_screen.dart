@@ -97,63 +97,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               context: context,
                               barrierDismissible: false,
                               builder: (BuildContext context) {
+                                void submit() {
+                                  if (_logTrimTextController.text.isEmpty) {
+                                    Navigator.pop(context);
+                                    return;
+                                  }
+                                  try {
+                                    final parts = _logTrimTextController.text.split(',');
+                                    setState(() {
+                                      if (parts.length == 1) {
+                                        _logHeadLength = parts[0].isEmpty ? 0 : int.parse(parts[0]);
+                                        _logTailLength = 0;
+                                      } else {
+                                        _logHeadLength = parts[0].isEmpty ? 0 : int.parse(parts[0]);
+                                        _logTailLength = parts[1].isEmpty ? 0 : int.parse(parts[1]);
+                                      }
+                                      _logTrimTextController.text = '';
+                                      Settings.setLogHeadLength(_logHeadLength);
+                                      Settings.setLogTailLength(_logTailLength);
+                                    });
+                                    Navigator.pop(context);
+                                  } on FormatException catch (e) {
+                                    _logTrimTextController.text = '';
+                                    Navigator.pop(context, e.message);
+                                  }
+                                }
                                 return NumberDialog(
                                   title: 'Set (Head,Tail) File Trim Length (0 for None)',
                                   textController: _logTrimTextController,
-                                  onFieldSubmitted: (value) {
-                                    if (_logTrimTextController.text.isEmpty) {
-                                      Navigator.pop(context);
-                                      return;
-                                    }
-                                    try {
-                                      final parts = _logTrimTextController.text.split(',');
-                                      setState(() {
-                                        if (parts.length == 1) {
-                                          _logHeadLength = parts[0].isEmpty ? 0 : int.parse(parts[0]);
-                                          _logTailLength = 0;
-                                        } else {
-                                          _logHeadLength = parts[0].isEmpty ? 0 : int.parse(parts[0]);
-                                          _logTailLength = parts[1].isEmpty ? 0 : int.parse(parts[1]);
-                                        }
-                                        _logTrimTextController.text = '';
-                                        Settings.setLogHeadLength(_logHeadLength);
-                                        Settings.setLogTailLength(_logTailLength);
-                                      });
-                                      Navigator.pop(context);
-                                    } on FormatException catch (e) {
-                                      _logTrimTextController.text = '';
-                                      Navigator.pop(context, e.message);
-                                    }
-                                  },
+                                  onFieldSubmitted: (_) => submit(),
                                   onTapCancel: () {
                                     _logTrimTextController.text = '';
                                     Navigator.pop(context);
                                   },
-                                  onTapOK: () {
-                                    if (_logTrimTextController.text.isEmpty) {
-                                      Navigator.pop(context);
-                                      return;
-                                    }
-                                    try {
-                                      final parts = _logTrimTextController.text.split(',');
-                                      setState(() {
-                                        if (parts.length == 1) {
-                                          _logHeadLength = parts[0].isEmpty ? 0 : int.parse(parts[0]);
-                                          _logTailLength = 0;
-                                        } else {
-                                          _logHeadLength = parts[0].isEmpty ? 0 : int.parse(parts[0]);
-                                          _logTailLength = parts[1].isEmpty ? 0 : int.parse(parts[1]);
-                                        }
-                                        _logTrimTextController.text = '';
-                                        Settings.setLogHeadLength(_logHeadLength);
-                                        Settings.setLogTailLength(_logTailLength);
-                                      });
-                                      Navigator.pop(context);
-                                    } on FormatException catch (e) {
-                                      _logTrimTextController.text = '';
-                                      Navigator.pop(context, e.message);
-                                    }
-                                  },
+                                  onTapOK: submit,
                                   customFilteringTextInput: RegExp('[0-9,]'),
                                 );
                               },
@@ -312,47 +289,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               context: context,
                               barrierDismissible: false,
                               builder: (BuildContext context) {
+                                void submit() {
+                                  if (_collapsibleTextController.text.isEmpty) {
+                                    Navigator.pop(context);
+                                    return;
+                                  }
+                                  try {
+                                    setState(() {
+                                      _collapsibleThreshold = int.parse(_collapsibleTextController.text);
+                                      _collapsibleTextController.text = '';
+                                      Settings.setConsoleEventMaxLines(_collapsibleThreshold);
+                                    });
+                                    Navigator.pop(context);
+                                  } on FormatException catch (e) {
+                                    _collapsibleTextController.text = '';
+                                    Navigator.pop(context, e.message);
+                                  }
+                                }
                                 return NumberDialog(
                                   title: 'Set Limit (0 for None)',
                                   textController: _collapsibleTextController,
-                                  onFieldSubmitted: (value) {
-                                    if (_collapsibleTextController.text.isEmpty) {
-                                      Navigator.pop(context);
-                                      return;
-                                    }
-                                    try {
-                                      setState(() {
-                                        _collapsibleThreshold = int.parse(_collapsibleTextController.text);
-                                        _collapsibleTextController.text = '';
-                                        Settings.setConsoleEventMaxLines(_collapsibleThreshold);
-                                      });
-                                      Navigator.pop(context);
-                                    } on FormatException catch (e) {
-                                      _collapsibleTextController.text = '';
-                                      Navigator.pop(context, e.message);
-                                    }
-                                  },
+                                  onFieldSubmitted: (_) => submit(),
                                   onTapCancel: () {
                                     _collapsibleTextController.text = '';
                                     Navigator.pop(context);
                                   },
-                                  onTapOK: () {
-                                    if (_collapsibleTextController.text.isEmpty) {
-                                      Navigator.pop(context);
-                                      return;
-                                    }
-                                    try {
-                                      setState(() {
-                                        _collapsibleThreshold = int.parse(_collapsibleTextController.text);
-                                        _collapsibleTextController.text = '';
-                                        Settings.setConsoleEventMaxLines(_collapsibleThreshold);
-                                      });
-                                      Navigator.pop(context);
-                                    } on FormatException catch (e) {
-                                      _collapsibleTextController.text = '';
-                                      Navigator.pop(context, e.message);
-                                    }
-                                  },
+                                  onTapOK: submit,
                                 );
                               },
                             );
@@ -371,47 +333,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               context: context,
                               barrierDismissible: false,
                               builder: (BuildContext context) {
+                                void submit() {
+                                  if (_textSizeThresholdTextController.text.isEmpty) {
+                                    Navigator.pop(context);
+                                    return;
+                                  }
+                                  try {
+                                    setState(() {
+                                      _textSizeThreshold = int.parse(_textSizeThresholdTextController.text);
+                                      _textSizeThresholdTextController.text = '';
+                                      Settings.setTextSizeCopyThreshold(_textSizeThreshold);
+                                    });
+                                    Navigator.pop(context);
+                                  } on FormatException catch (e) {
+                                    _textSizeThresholdTextController.text = '';
+                                    Navigator.pop(context, e.message);
+                                  }
+                                }
                                 return NumberDialog(
                                   title: 'Set Threshold (0 for None)',
                                   textController: _textSizeThresholdTextController,
-                                  onFieldSubmitted: (value) {
-                                    if (value.isEmpty) {
-                                      Navigator.pop(context);
-                                      return;
-                                    }
-                                    try {
-                                      setState(() {
-                                        _textSizeThreshold = int.parse(_textSizeThresholdTextController.text);
-                                        _textSizeThresholdTextController.text = '';
-                                        Settings.setTextSizeCopyThreshold(_textSizeThreshold);
-                                      });
-                                      Navigator.pop(context);
-                                    } on FormatException catch (e) {
-                                      _textSizeThresholdTextController.text = '';
-                                      Navigator.pop(context, e.message);
-                                    }
-                                  },
+                                  onFieldSubmitted: (_) => submit(),
                                   onTapCancel: () {
                                     _textSizeThresholdTextController.text = '';
                                     Navigator.pop(context);
                                   },
-                                  onTapOK: () {
-                                    if (_textSizeThresholdTextController.text.isEmpty) {
-                                      Navigator.pop(context);
-                                      return;
-                                    }
-                                    try {
-                                      setState(() {
-                                        _textSizeThreshold = int.parse(_textSizeThresholdTextController.text);
-                                        _textSizeThresholdTextController.text = '';
-                                        Settings.setTextSizeCopyThreshold(_textSizeThreshold);
-                                      });
-                                      Navigator.pop(context);
-                                    } on FormatException catch (e) {
-                                      _textSizeThresholdTextController.text = '';
-                                      Navigator.pop(context, e.message);
-                                    }
-                                  },
+                                  onTapOK: submit,
                                 );
                               },
                             );
