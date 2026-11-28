@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'utils.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -44,8 +46,8 @@ class Settings {
     useModManifest = ValueNotifier(_initValue(keyUseModManifest, _prefs.getBool, true));
     useCutOffDate = ValueNotifier(_initValue(keyUseCutOffDate, _prefs.getBool,false));
     cutOffDate = ValueNotifier(DateTime.tryParse(_initValue(keyCutOffDate, _prefs.getString, '')));
-    deprecatedAndOldWhitelist = ValueNotifier(_initValue(keyDeprecatedAndOldWhitelist, _prefs.getStringList, []));
-    problematicModlist = ValueNotifier(_initValue(keyProblematicModlist, _prefs.getStringList, []));
+    deprecatedAndOldWhitelist = ValueNotifier(normalizeItems(_initValue(keyDeprecatedAndOldWhitelist, _prefs.getStringList, [])));
+    problematicModlist = ValueNotifier(normalizeItems(_initValue(keyProblematicModlist, _prefs.getStringList, [])));
     mentionAiMods = ValueNotifier(_initValue(keyMentionAiMods, _prefs.getBool, true));
     consoleEventMaxLines = ValueNotifier(max(0, _initValue(keyConsoleEventMaxLines, _prefs.getInt, 7)));
     textSizeCopyThreshold = ValueNotifier(max(0, _initValue(keyTextSizeCopyThreshold, _prefs.getInt, 2000)));

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:log_viewer/constants.dart';
 import 'package:log_viewer/settings.dart';
 import 'package:log_viewer/themes/themes.dart';
+import 'package:log_viewer/utils.dart';
 import 'package:log_viewer/widgets/advanced_scrollable.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 
@@ -216,7 +217,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   },
                                   onTapOK: () {
                                     setState(() {
-                                      final modlist = _convertToInvariantList(_whitelistTextController.text);
+                                      final modlist = normalizeItems(_whitelistTextController.text.split('\n'));
                                       _whitelistTextController.text = modlist.join('\n');
                                       _whitelistSubtitle = _countItems(modlist);
                                       Settings.setDeprecatedAndOldWhitelist(modlist);
@@ -246,7 +247,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   },
                                   onTapOK: () {
                                     setState(() {
-                                      final modlist = _convertToInvariantList(_problematicTextController.text);
+                                      final modlist = normalizeItems(_problematicTextController.text.split('\n'));
                                       _problematicTextController.text = modlist.join('\n');
                                       _problematicSubtitle = _countItems(modlist);
                                       Settings.setProblematicModlist(modlist);
@@ -379,14 +380,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         );
       },
     );
-  }
-
-  static List<String> _convertToInvariantList(String text) {
-    final lines = text.replaceAll(' ', '').split('\n').toSet();
-    lines.remove('');
-    final items = lines.toList();
-    items.sort();
-    return items;
   }
 
   static String _countItems(List<String> items) {

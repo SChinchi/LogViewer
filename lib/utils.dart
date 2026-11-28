@@ -11,3 +11,15 @@ class Environment {
   static bool get isIOS => !kIsWeb && Platform.isIOS;
   static bool get isMobile => Environment.isAndroid || Environment.isIOS;
 }
+
+/// Converts a string list of [items] to an invariant form.
+///
+/// Trims whitespace, removes empty and duplicate items, and sorts them alphabetically.
+List<String> normalizeItems(List<String> items) {
+  return items
+      .map((item) => item.trim())
+      .where((item) => item.isNotEmpty)
+      .toSet()
+      .toList()
+    ..sort();
+}
