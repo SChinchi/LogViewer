@@ -6,6 +6,7 @@ import 'package:log_viewer/database.dart';
 import 'package:log_viewer/models/mod.dart';
 import 'package:log_viewer/settings.dart';
 
+/// Categories available when filtering the mod list.
 enum ModCategory {
   // ignore: constant_identifier_names
   All,
@@ -19,11 +20,19 @@ enum ModCategory {
   AI,
 }
 
+/// Maintains the collection of mods identified in the loaded log.
+///
+/// Handles mod classification, filtering, selection, and metadata management.
+/// Synchronizes locally stored metadata with information from Thunderstore.
 class ModManager extends ChangeNotifier {
+  /// Creates a manager from the mod data returned by [parser].
+  ///
+  /// Triggers an initial asynchronous metadata update, fetching missing or
+  /// outdated information from the Thunderstore API.
   ModManager(Map<String, dynamic> data) {
     for (final modData in data['mods']) {
       final mod = List<String>.from(modData);
-      add(Mod(mod[0], mod[1]));
+      _add(Mod(mod[0], mod[1]));
     }
     updateModData();
 
@@ -48,10 +57,23 @@ class ModManager extends ChangeNotifier {
     super.dispose();
   }
 
+  /// All mods. Should not be modified.
+  ///
+  /// This collection is retained when filters are applied.
   final mods = <Mod>[];
+
+  /// Mods that satisfy the currently active filters.
+  ///
+  /// Contains references to mods in [mods], rather than independent
+  /// copies of those mods.
   final filteredMods = <Mod>[];
+
+  /// Whether at least one mod is currently selected in the UI.
   var isInSelectionMode = false;
+
+  /// The only selected mod, or null if none or multiple are selected.
   Mod? singleSelection;
+
   // Some mods contain multiple plugins, which are loaded individually
   // but refer to the same manifest name.
   final _nameToMod = <String, List<Mod>>{};
@@ -74,7 +96,7 @@ class ModManager extends ChangeNotifier {
         _searchString = RegExp(value, caseSensitive: false);
         _recalculateFilteredMods();
       } on FormatException catch (_) {
-        // Capturing each keystroke of the search means an invalid regex is possible
+        // Capturing each keystroke of the search means an invalid regex is possible.
       }
     }
   }
@@ -101,7 +123,7 @@ class ModManager extends ChangeNotifier {
     notifyListeners();
   }
 
-  void add(Mod mod) {
+  void _add(Mod mod) {
     mod.index = mods.length;
     mods.add(mod);
     if (_passesFilter(mod)) {
@@ -113,10 +135,12 @@ class ModManager extends ChangeNotifier {
     _nameToMod[mod.fullName]!.add(mod);
   }
 
-  List<Mod>? getModPlugins(String name) {
-    return _nameToMod[name];
+  /// Returns all plugins associated with the given mod [fullName], if any.
+  List<Mod>? getModPlugins(String fullName) {
+    return _nameToMod[fullName];
   }
 
+  /// Toggles the selection state of [mod] and updates the selection properties.
   void toggleSelected(Mod mod) {
     mod.isSelected = !mod.isSelected;
     final selectedMods = mods.where((m) => m.isSelected).toList();
@@ -125,6 +149,7 @@ class ModManager extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Clears all mod selections and exits selection mode.
   void clearSelections() {
     if (isInSelectionMode) {
       for (final mod in mods) {
@@ -140,14 +165,20 @@ class ModManager extends ChangeNotifier {
     final problematicModlist = Settings.problematicModlist.value;
     for (final mod in mods) {
       if (!mod.hasManifest || _nameToMod[mod.fullName]!.length > 1) {
-        // Manual mods are not updated when we fetch Thunderstore data, so we do it... manually
+        // Manual mods are not updated when we fetch Thunderstore data, so we do it... manually.
         mod.isProblematic = problematicModlist.contains(mod.guid) || !mod.hasManifestEffective;
         mod.isUnique = false;
       }
     }
   }
 
-  Future updateModData() async {
+  /// Updates mod metadata using locally cached and Thunderstore data.
+  ///
+  /// Applies available metadata from the local SQLite database first,
+  /// then fetches missing or outdated entries from Thunderstore if needed.
+  /// Notifies listeners after applying cached data and, when a remote
+  /// update is required, again after the request completes.
+  Future<void> updateModData() async {
     await DB.init();
     final query = await DB.allMods();
     final toUpdate = <String>{};
@@ -245,7 +276,7 @@ class ModManager extends ChangeNotifier {
           }
         }
       } on Exception catch (_) {
-        // Fallback to assigning any old values we still have in the database
+        // Fallback to assigning any old values we still have in the database.
         for (final fullName in toUpdate) {
           final entry = query[fullName];
           if (entry != null) {

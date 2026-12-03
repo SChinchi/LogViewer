@@ -4,13 +4,11 @@ import 'package:isolate_manager/isolate_manager.dart';
 import 'package:log_viewer/constants.dart';
 
 // We can't use flutter material since this is compiled to js,
-// so we define our own colour constants.
+// so we define our own color constants.
 const int _red = 0xFFF44336;
 const int _yellow = 0xFFFFEB3B;
 
-// This is almost a mirror image of the Event class in logger.
-// The reason for this is that this class cannot contain a Color reference,
-// so this is mainly used for parsing and the other for populating data.
+/// A lightweight mirror of the Event model, used for serializing parsed data.
 class Event {
   static final _tsModPattern = RegExp(r'^TS Manifest: (.*)');
   static final _bepInModPattern = RegExp(r'^Loading \[(.*)\]');
@@ -25,9 +23,9 @@ class Event {
   int repeat = 0;
   int? modIndex;
 
-  // These are not serialised directly and used for detecting when a mod loads
-  String? tsModName;
-  String? bepInModName;
+  // These are not serialized directly and used for detecting when a mod loads.
+  String? _tsModName;
+  String? _bepInModName;
 
   Event(String prefix, String logLevel, this.source, this.message, this.fullString) {
     severity = Constants.logSeverity.indexOf(logLevel);
@@ -38,15 +36,15 @@ class Event {
       color = _yellow;
     }
 
-    // Check for loading mod pattern
+    // Check for loading mod pattern.
     if (source == 'BepInEx') {
       final tsModPattern = _tsModPattern.firstMatch(message);
       if (tsModPattern != null) {
-        tsModName = tsModPattern.group(1)!;
+        _tsModName = tsModPattern.group(1)!;
       }
       final bepInModPattern = _bepInModPattern.firstMatch(message);
       if (bepInModPattern != null) {
-        bepInModName = bepInModPattern.group(1)!;
+        _bepInModName = bepInModPattern.group(1)!;
       }
     }
   }
@@ -75,7 +73,7 @@ class Parser {
   final events = <Event>[];
 
   void _addEvent(String prefix, String severity, String source, String message, String fullString) {
-    // Compress repeated messages for the console
+    // Compress repeated messages for the console.
     final thisEventNoPrefix = fullString.substring(prefix.length);
     if (events.isNotEmpty && events.last.fullStringNoPrefix == thisEventNoPrefix) {
       events.last.repeat++;
@@ -92,17 +90,17 @@ class Parser {
     // However, it is possible for either of these to be missing due to muted logs.
     // The manifest one can also be missing if the mod has been installed manually,
     // so we tag those as unknown accordingly.
-    if (previousEvent != null && previousEvent.tsModName != null) {
+    if (previousEvent != null && previousEvent._tsModName != null) {
       previousEvent.modIndex = mods.length;
-      if (event.bepInModName != null) {
+      if (event._bepInModName != null) {
         event.modIndex = mods.length;
-        mods.add([previousEvent.tsModName!, event.bepInModName!]);
+        mods.add([previousEvent._tsModName!, event._bepInModName!]);
       } else {
-        mods.add([previousEvent.tsModName!, '']);
+        mods.add([previousEvent._tsModName!, '']);
       }
-    } else if (event.bepInModName != null) {
+    } else if (event._bepInModName != null) {
       event.modIndex = mods.length;
-      mods.add([Constants.noManifestModName, event.bepInModName!]);
+      mods.add([Constants.noManifestModName, event._bepInModName!]);
     }
   }
 
@@ -135,6 +133,12 @@ class Parser {
     }
   }
 
+  /// Parses a log [text] file into [events], [mods], and [summary] data.
+  ///
+  /// Reports parsing progress through [controller] and returns the results
+  /// in a JSON-compatible map. The `success` value is `false` if parsing
+  /// fails or no events are found, potentially indicating that the file
+  /// is not a BepInEx log.
   Map<String, dynamic> parse(String text, IsolateManagerController<String, String> controller) {
     final trailingNewLines = RegExp(r'(\r\n|\r|\n)+$');
     try {
@@ -165,7 +169,7 @@ class Parser {
         }
       }
 
-      // Prefix each message with its index; useful for range searching
+      // Prefix each message with its index; useful for range searching.
       final eventNum = events.length;
       final length = eventNum
           .toString()

@@ -75,7 +75,7 @@ class _ConsolePageState extends State<ConsolePage> with AutomaticKeepAliveClient
                 height: 70,
                 width: 200,
                 child: Selector<ConsoleManager, int>(
-                  selector: (context, consoleManager) => consoleManager.getSeverity(),
+                  selector: (context, consoleManager) => consoleManager.severity,
                   builder: (context, severity, _) {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

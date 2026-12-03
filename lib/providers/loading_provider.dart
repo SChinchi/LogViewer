@@ -10,15 +10,26 @@ import 'package:log_viewer/parser.dart' as parser;
 import 'package:log_viewer/settings.dart';
 import 'package:super_clipboard/super_clipboard.dart';
 
+/// Describes the formats accepted by the dropped-file loading workflow.
 enum DataReaderFileType {
   text,
   zip,
   webText,
 }
 
+/// Coordinates loading and parsing log input.
+///
+/// Supports local files, dropped files, compressed archives, and text input.
+/// Loading progress, errors, and parsed results are exposed through
+/// [progressText], [errorMessage], and [data], respectively.
 class LoadingProvider extends ChangeNotifier {
+  /// Loading progress text, or an empty string when not loading.
   final progressText = ValueNotifier<String>('');
+
+  /// The current error message, or empty if no error has occurred.
   var errorMessage = '';
+
+  /// Parsed log data returned by [parser].
   var data = <String, dynamic>{};
 
   void _startLoading() {
@@ -33,6 +44,7 @@ class LoadingProvider extends ChangeNotifier {
     progressText.value = '';
   }
 
+  /// Parses a log file from the filesystem at [path].
   Future<void> loadFromFile(String path) async {
     _startLoading();
     final file = File(path);
@@ -42,6 +54,7 @@ class LoadingProvider extends ChangeNotifier {
     }
   }
 
+  /// Parses a dropped file and processes it according to [type].
   Future<void> loadFromDroppedFile(DataReaderFile file, DataReaderFileType type) async {
     _startLoading();
     final builder = BytesBuilder();
@@ -60,6 +73,7 @@ class LoadingProvider extends ChangeNotifier {
     }
   }
 
+  /// Parses log data from [bytes], detecting whether it's a ZIP or text file.
   void loadFromBytes(List<int> bytes) {
     _startLoading();
     if (bytes.length >= Constants.zipHeader.length && listEquals(bytes.getRange(0, 4).toList(), Constants.zipHeader)) {
@@ -73,6 +87,7 @@ class LoadingProvider extends ChangeNotifier {
     }
   }
 
+  /// Extracts and parses the first file in the ZIP archive contained in [bytes].
   void loadFromZip(List<int> bytes) {
     _startLoading();
     final zip = ZipDecoder().decodeBytes(bytes);
@@ -87,7 +102,10 @@ class LoadingProvider extends ChangeNotifier {
     parseText(text);
   }
 
-  void parseText(String? text) async {
+  /// Parses the supplied log [text] and updates [data] with the result.
+  ///
+  /// If [text] is null or parsing fails, [errorMessage] is populated instead.
+  Future<void> parseText(String? text) async {
     errorMessage = '';
     data.clear();
 
@@ -110,7 +128,7 @@ class LoadingProvider extends ChangeNotifier {
         final data = jsonDecode(value as String);
         if (data.containsKey('progress')) {
           _updateProgress(data['progress'] as int);
-          return false; // Indicates this is a progress update, not the final result
+          return false; // Indicates this is a progress update, not the final result.
         }
         return true;
       },
@@ -126,6 +144,10 @@ class LoadingProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Trims the log [text] to the configured head and tail lengths if necessary.
+  ///
+  /// Attempts to preserve event boundaries and inserts a warning indicating
+  /// how much text was removed.
   String _trimTextIfTooLong(String text) {
     final megabyte = 1024 * 1024;
     final headLength = Settings.logHeadLength.value * megabyte;
@@ -152,7 +174,9 @@ class LoadingProvider extends ChangeNotifier {
     return text;
   }
 
+  /// Whether parsing produced valid log data.
   bool get hasData => data['success'] == true;
 
+  /// Whether a loading operation is in progress.
   bool get isLoading => progressText.value.isNotEmpty;
 }

@@ -5,6 +5,9 @@ import 'utils.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Provides globally accessible settings with persistent storage.
+///
+/// Call [init] before accessing any notifiers or invoking any setters.
 class Settings {
   static const keyLogHeadLength = 'log_head_length';
   static const keyLogTailLength = 'log_tail_length';
@@ -31,6 +34,7 @@ class Settings {
 
   static DateTime? get cutOffDateEffective => useCutOffDate.value ? cutOffDate.value : null;
 
+  /// [cutOffDate] formatted as `YYYY-MM-DD`, or `N/A` if unset.
   static String get cutOffDateString {
     if (cutOffDate.value != null) {
       final d = cutOffDate.value!;
@@ -39,12 +43,16 @@ class Settings {
     return 'N/A';
   }
 
+  /// Initializes settings from persistent storage.
+  ///
+  /// Missing or invalid stored values fall back to their defaults.
   static Future<void> init() async {
     _prefs = await SharedPreferencesWithCache.create(cacheOptions: const SharedPreferencesWithCacheOptions());
+    // Sanitize all values because persistent storage cannot be assumed to contain valid data.
     logHeadLength = ValueNotifier(max(0, _initValue(keyLogHeadLength, _prefs.getInt, 25)));
     logTailLength = ValueNotifier(max(0, _initValue(keyLogTailLength, _prefs.getInt, 5)));
     useModManifest = ValueNotifier(_initValue(keyUseModManifest, _prefs.getBool, true));
-    useCutOffDate = ValueNotifier(_initValue(keyUseCutOffDate, _prefs.getBool,false));
+    useCutOffDate = ValueNotifier(_initValue(keyUseCutOffDate, _prefs.getBool, false));
     cutOffDate = ValueNotifier(DateTime.tryParse(_initValue(keyCutOffDate, _prefs.getString, '')));
     deprecatedAndOldWhitelist = ValueNotifier(normalizeItems(_initValue(keyDeprecatedAndOldWhitelist, _prefs.getStringList, [])));
     problematicModlist = ValueNotifier(normalizeItems(_initValue(keyProblematicModlist, _prefs.getStringList, [])));

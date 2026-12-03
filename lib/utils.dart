@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+/// Provides information about the current platform.
 class Environment {
   static bool get isWeb => kIsWeb;
   static bool get isWindows => !kIsWeb && Platform.isWindows;
@@ -14,7 +15,8 @@ class Environment {
 
 /// Converts a string list of [items] to an invariant form.
 ///
-/// Trims whitespace, removes empty and duplicate items, and sorts them alphabetically.
+/// Trims whitespace, removes empty and duplicate items, and sorts them
+/// alphabetically.
 List<String> normalizeItems(List<String> items) {
   return items
       .map((item) => item.trim())

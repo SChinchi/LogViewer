@@ -8,9 +8,14 @@ import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 import 'constants.dart';
 import 'utils.dart';
 
+/// Provides persistent storage for cached mod metadata.
+///
+/// Initializes the platform-specific SQLite database and applies incremental
+/// schema migrations when the database version changes.
 class DB {
   static late Future<Database> database;
 
+  /// Initializes the database and applies all required schema migrations.
   static Future<void> init() async {
     WidgetsFlutterBinding.ensureInitialized();
     if (Environment.isWeb) {
@@ -63,6 +68,7 @@ class DB {
     }
   }
 
+  /// Inserts or updates a [mod] entry to the database.
   static Future<void> insertMod(Entry mod) async {
     final db = await database;
     await db.insert(
@@ -72,6 +78,7 @@ class DB {
     );
   }
 
+  /// Updates the database row that matches [mod]'s full name.
   static Future<void> updateMod(Entry mod) async {
     final db = await database;
     await db.update(
@@ -82,6 +89,7 @@ class DB {
     );
   }
 
+  /// Retrieves all stored mod entries, keyed by their full name.
   static Future<Map<String, Entry>> allMods() async {
     final db = await database;
     final List<Map<String, Object?>> entries = await db.query(Constants.tableName);
