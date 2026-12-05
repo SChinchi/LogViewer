@@ -192,7 +192,7 @@ class ConsoleManager extends ChangeNotifier {
   int get eventTarget => _eventIndexTarget;
 
   /// Whether the current [eventTarget] is not negative.
-  bool get hasValidEventTarget => _eventIndexTarget >= 0 && _eventIndexTarget < filteredEvents.length;
+  bool get hasValidEventTarget => _eventIndexTarget >= 0 && _eventIndexTarget < events.length;
 
   /// Incremented each time [setEventTarget] successfully sets a target.
   ///
