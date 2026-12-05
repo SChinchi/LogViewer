@@ -17,6 +17,6 @@ class RepeatFilter implements Filter {
   @override
   void update(String text) {
     final match = pattern.allMatches(text).lastOrNull;
-    threshold = match != null ? int.parse(match.namedGroup('repeat_num')!) : 0;
+    threshold = match != null ? int.tryParse(match.namedGroup('repeat_num')!) ?? 0 : 0;
   }
 }
