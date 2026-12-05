@@ -19,13 +19,13 @@ class ConsoleManager extends ChangeNotifier {
     _mods = mods;
     if (data['success'] != true) {
       summary = [];
-      return;
+    } else {
+      for (final event in data['events']) {
+        events.add(Event.fromJson(event));
+      }
+      filteredEvents.addAll(events);
+      summary = data['summary'];
     }
-    for (final event in data['events']) {
-      events.add(Event.fromJson(event));
-    }
-    filteredEvents.addAll(events);
-    summary = data['summary'];
 
     _rangeFilter.length = events.length;
     _eventEnd = events.length;
