@@ -102,6 +102,9 @@ class ConsoleManager extends ChangeNotifier {
     _eventStart = 0;
     _eventEnd = events.length;
     _repeatThreshold = 0;
+    filteredEvents.clear();
+    filteredEvents.addAll(events);
+    notifyListeners();
   }
 
   /// Updates the severity filter and recalculates [filteredEvents] if changed.
@@ -178,9 +181,6 @@ class ConsoleManager extends ChangeNotifier {
       _eventTargetRevision++;
       _eventIndexTarget = index;
       _resetSearchData();
-      filteredEvents.clear();
-      filteredEvents.addAll(events);
-      notifyListeners();
     }
   }
 
