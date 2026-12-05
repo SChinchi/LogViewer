@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:log_viewer/constants.dart';
 import 'package:log_viewer/filters/exclude_filter.dart';
@@ -30,6 +28,7 @@ class ConsoleManager extends ChangeNotifier {
     summary = data['summary'];
 
     _rangeFilter.length = events.length;
+    _eventEnd = events.length;
   }
 
   @override
@@ -43,7 +42,7 @@ class ConsoleManager extends ChangeNotifier {
   }
 
   final _excludeFilter = ExcludeFilter();
-  final _rangeFilter = RangeFilter(startIndex, endIndex);
+  final _rangeFilter = RangeFilter();
   final _repeatFilter = RepeatFilter();
   final _allFilters = [
     ExcludeFilter.pattern.pattern,
@@ -51,15 +50,6 @@ class ConsoleManager extends ChangeNotifier {
     RepeatFilter.pattern.pattern,
   ];
   late final _filterPattern = RegExp('^(${_allFilters.join('|')})*', caseSensitive: false);
-
-  /// Default lower event boundary used for the [RangeFilter].
-  static const startIndex = 0;
-
-  /// Default upper event boundary used for the [RangeFilter].
-  ///
-  /// The end index is calculated as `length + endIndex`, so a value of `0`
-  /// makes the default range extend to the end of the [events] list.
-  static const endIndex = 0;
 
   /// All log events. Should not be modified.
   ///
@@ -81,8 +71,8 @@ class ConsoleManager extends ChangeNotifier {
   var _severity = Constants.logSeverity.length - 1;
   var _searchPattern = RegExp('', caseSensitive: false);
   var _excludePattern = RegExp('', caseSensitive: false);
-  var _eventStart = startIndex;
-  var _eventEnd = endIndex;
+  var _eventStart = 0;
+  late int _eventEnd;
   var _repeatThreshold = 0;
   var _eventIndexTarget = -1;
   var _eventTargetRevision = 0;
@@ -97,9 +87,7 @@ class ConsoleManager extends ChangeNotifier {
 
   void _recalculateFilteredEvents() {
     filteredEvents.clear();
-    final start = _eventStart;
-    final end = max(_eventStart, events.length+_eventEnd);
-    for (final event in events.sublist(start, end)) {
+    for (final event in events.sublist(_eventStart, _eventEnd)) {
       if (_passesFilter(event)) {
         filteredEvents.add(event);
       }
@@ -111,8 +99,8 @@ class ConsoleManager extends ChangeNotifier {
     _severity = Constants.logSeverity.length - 1;
     _searchPattern = RegExp('', caseSensitive: false);
     _excludePattern = RegExp('', caseSensitive: false);
-    _eventStart = startIndex;
-    _eventEnd = endIndex;
+    _eventStart = 0;
+    _eventEnd = events.length;
     _repeatThreshold = 0;
   }
 
@@ -137,9 +125,9 @@ class ConsoleManager extends ChangeNotifier {
 
   bool _tryUpdateRangeFilter(String text) {
     _rangeFilter.update(text);
-    final hasUpdated = _rangeFilter.eventStart != _eventStart || _rangeFilter.eventEnd != _eventEnd;
-    _eventStart = _rangeFilter.eventStart;
-    _eventEnd = _rangeFilter.eventEnd;
+    final hasUpdated = _rangeFilter.start != _eventStart || _rangeFilter.end != _eventEnd;
+    _eventStart = _rangeFilter.start;
+    _eventEnd = _rangeFilter.end;
     return hasUpdated;
   }
 
