@@ -30,7 +30,7 @@ class _SummaryPageState extends State<SummaryPage> with AutomaticKeepAliveClient
     final consoleManager = context.read<ConsoleManager>();
     for (final line in consoleManager.summary) {
       if (line.length == 1) {
-        // No colour information - use default
+        // No color information; use default.
         summary.add(Text(line[0] as String));
       } else {
         summary.add(Text(line[0] as String, style: TextStyle(color: Color(line[1] as int))));
@@ -47,11 +47,11 @@ class _SummaryPageState extends State<SummaryPage> with AutomaticKeepAliveClient
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    context.select((ModManager manager) => manager.mods.map((m) => m.labels).toList());
+    context.select((ModManager manager) => manager.issueCounts);
     final finalSummary = List.from(summary);
-    final modIssues = _collectModIssues();
-    if (modIssues != null) {
-      finalSummary.add(modIssues);
+    final modIssuesText = _generateModIssuesText();
+    if (modIssuesText != null) {
+      finalSummary.add(modIssuesText);
     }
     return Container(
       padding: const EdgeInsets.fromLTRB(5, 3, 5, 3),
@@ -67,38 +67,20 @@ class _SummaryPageState extends State<SummaryPage> with AutomaticKeepAliveClient
     );
   }
 
-  Text? _collectModIssues() {
-    final mods = _modManager.mods;
-    var deprecated = 0,
-        old = 0,
-        problematic = 0,
-        ai = 0;
-    for (final mod in mods) {
-      if (mod.isDeprecated) {
-        deprecated += 1;
-      }
-      if (mod.isOld) {
-        old += 1;
-      }
-      if (mod.isProblematic) {
-        problematic += 1;
-      }
-      if (mod.isAi) {
-        ai += 1;
-      }
-    }
+  Text? _generateModIssuesText() {
+    final counts = _modManager.issueCounts;
     final warnings = <String>[];
-    if (deprecated > 0) {
-      warnings.add('$deprecated deprecated');
+    if (counts.deprecated > 0) {
+      warnings.add('${counts.deprecated} deprecated');
     }
-    if (old > 0) {
-      warnings.add("$old old");
+    if (counts.old > 0) {
+      warnings.add("${counts.old} old");
     }
-    if (problematic > 0) {
-      warnings.add('$problematic problematic');
+    if (counts.problematic > 0) {
+      warnings.add('${counts.problematic} problematic');
     }
-    if (ai > 0) {
-      warnings.add('$ai AI');
+    if (counts.ai > 0) {
+      warnings.add('${counts.ai} AI');
     }
 
     if (warnings.isEmpty) {

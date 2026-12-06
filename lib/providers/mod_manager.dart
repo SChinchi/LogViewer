@@ -20,6 +20,11 @@ enum ModCategory {
   AI,
 }
 
+/// Number of mods in each issue category.
+///
+/// A single mod can count towards more than one category.
+typedef ModIssueCounts = ({int deprecated, int old, int problematic, int ai});
+
 /// Maintains the collection of mods identified in the loaded log.
 ///
 /// Handles mod classification, filtering, selection, and metadata management.
@@ -78,6 +83,10 @@ class ModManager extends ChangeNotifier {
   // but refer to the same manifest name.
   final _nameToMod = <String, List<Mod>>{};
 
+  ModIssueCounts _issueCounts = (deprecated: 0, old: 0, problematic: 0, ai: 0);
+  /// The cached [ModIssueCounts] for the current mod list.
+  ModIssueCounts get issueCounts => _issueCounts;
+
   var _category = ModCategory.All;
   set category(ModCategory value)
   {
@@ -123,6 +132,37 @@ class ModManager extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _updateAmbiguousMods() {
+    final problematicModlist = Settings.problematicModlist.value;
+    for (final mod in mods) {
+      if (!mod.hasManifest || _nameToMod[mod.fullName]!.length > 1) {
+        // Manual mods are not updated when we fetch Thunderstore data, so we do it... manually.
+        mod.isProblematic = problematicModlist.contains(mod.guid) || !mod.hasManifestEffective;
+        mod.isUnique = false;
+      }
+    }
+  }
+
+  void _recalculateModIssues() {
+    var deprecated = 0,
+        old = 0,
+        problematic = 0,
+        ai = 0;
+    for (final mod in mods) {
+      if (mod.isDeprecated) deprecated++;
+      if (mod.isOld) old++;
+      if (mod.isProblematic) problematic++;
+      if (mod.isAi) ai++;
+    }
+    _issueCounts = (deprecated: deprecated, old: old, problematic: problematic, ai: ai);
+  }
+
+  void _refreshDerivedState() {
+    _updateAmbiguousMods();
+    _recalculateModIssues();
+    _recalculateFilteredMods();
+  }
+
   void _add(Mod mod) {
     mod.index = mods.length;
     mods.add(mod);
@@ -158,17 +198,6 @@ class ModManager extends ChangeNotifier {
       isInSelectionMode = false;
       singleSelection = null;
       notifyListeners();
-    }
-  }
-
-  void _updateAmbiguousMods() {
-    final problematicModlist = Settings.problematicModlist.value;
-    for (final mod in mods) {
-      if (!mod.hasManifest || _nameToMod[mod.fullName]!.length > 1) {
-        // Manual mods are not updated when we fetch Thunderstore data, so we do it... manually.
-        mod.isProblematic = problematicModlist.contains(mod.guid) || !mod.hasManifestEffective;
-        mod.isUnique = false;
-      }
     }
   }
 
@@ -225,9 +254,7 @@ class ModManager extends ChangeNotifier {
 
     // Update the UI now for any mods where the database suffices.
     // And if we make an http request, we will have another update later.
-    _updateAmbiguousMods();
-    _recalculateFilteredMods();
-    notifyListeners();
+    _refreshDerivedState();
 
     if (toUpdate.isNotEmpty) {
       try {
@@ -302,9 +329,7 @@ class ModManager extends ChangeNotifier {
           }
         }
       } finally {
-        _updateAmbiguousMods();
-        _recalculateFilteredMods();
-        notifyListeners();
+        _refreshDerivedState();
       }
     }
   }
