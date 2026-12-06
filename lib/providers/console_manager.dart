@@ -145,7 +145,13 @@ class ConsoleManager extends ChangeNotifier {
   ///
   /// Any recognized filter directives at the beginning of [searchString] are
   /// used to update the corresponding filters and are then removed from the
-  /// search text. What remains is used to match against [events].
+  /// search text. What remains is used to match against [events]. If a
+  /// directive appears more than once, the last occurrence takes effect.
+  ///
+  /// For example, `range:1..5 repeat:2 range:2..10 search text` sets the range
+  /// to 2..10, the repeat threshold to 2, and matches `search text`. In
+  /// contrast, `range:1..5 repeat:2 search text range:2..10` sets the range to
+  /// 1..5, the repeat threshold to 2, and matches `search text range:2..10`.
   ///
   /// Changes to the search text or filters trigger a recalculation of
   /// [filteredEvents].
