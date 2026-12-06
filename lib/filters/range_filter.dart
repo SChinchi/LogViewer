@@ -10,14 +10,21 @@ import 'filter.dart';
 ///
 /// The calculated boundaries are exposed through [eventStart] and [eventEnd].
 class RangeFilter implements Filter {
+  /// Creates a range filter for a collection of [length].
+  ///
+  /// Throws an [ArgumentError] if [length] is negative.
+  RangeFilter(this.length) {
+    if (length < 0) {
+      throw ArgumentError.value(length, 'length', 'must be zero or positive');
+    }
+  }
+
   static final pattern = RegExp(r'\s*(?<range>range:(?<r0>-?\d*)\.\.(?<r1>-?\d*))\s*', caseSensitive: false);
 
   /// The length of the list used for the boundaries.
   ///
-  /// Must be initialized before calling [update].
-  ///
   /// Negative indices calculate the boundary relative to this length.
-  late int length;
+  final int length;
 
   /// Calculated start boundary.
   var start = 0;

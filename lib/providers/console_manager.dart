@@ -27,7 +27,7 @@ class ConsoleManager extends ChangeNotifier {
       summary = data['summary'];
     }
 
-    _rangeFilter.length = events.length;
+    _rangeFilter = RangeFilter(events.length);
     _eventEnd = events.length;
   }
 
@@ -42,7 +42,7 @@ class ConsoleManager extends ChangeNotifier {
   }
 
   final _excludeFilter = ExcludeFilter();
-  final _rangeFilter = RangeFilter();
+  late final RangeFilter _rangeFilter;
   final _repeatFilter = RepeatFilter();
   final _allFilters = [
     ExcludeFilter.pattern.pattern,
