@@ -7,7 +7,7 @@ import 'package:log_viewer/models/mod.dart';
 import 'package:log_viewer/settings.dart';
 
 /// Categories available when filtering the mod list.
-enum ModCategory {
+enum ModFilter {
   // ignore: constant_identifier_names
   All,
   // ignore: constant_identifier_names
@@ -87,16 +87,16 @@ class ModManager extends ChangeNotifier {
   /// The cached [ModIssueCounts] for the current mod list.
   ModIssueCounts get issueCounts => _issueCounts;
 
-  var _category = ModCategory.All;
-  set category(ModCategory value)
+  var _filter = ModFilter.All;
+  set filter(ModFilter value)
   {
-    if (_category == value) {
+    if (_filter == value) {
       return;
     }
-    _category = value;
+    _filter = value;
     _recalculateFilteredMods();
   }
-  ModCategory get category => _category;
+  ModFilter get filter => _filter;
 
   var _searchString = RegExp('', caseSensitive: false);
   set searchString(String value) {
@@ -112,11 +112,11 @@ class ModManager extends ChangeNotifier {
   String get searchString => _searchString.pattern;
 
   bool _passesFilter(Mod mod) {
-    if (_category == ModCategory.All
-        || (_category == ModCategory.Deprecated && mod.isDeprecated)
-        || (_category == ModCategory.Old && mod.isOld && !mod.isDeprecated)
-        || (_category == ModCategory.Problematic && mod.isProblematic)
-        || (_category == ModCategory.AI && mod.isAi)) {
+    if (_filter == ModFilter.All
+        || (_filter == ModFilter.Deprecated && mod.isDeprecated)
+        || (_filter == ModFilter.Old && mod.isOld && !mod.isDeprecated)
+        || (_filter == ModFilter.Problematic && mod.isProblematic)
+        || (_filter == ModFilter.AI && mod.isAi)) {
       return _searchString.pattern.isEmpty || mod.name.contains(_searchString);
     }
     return false;

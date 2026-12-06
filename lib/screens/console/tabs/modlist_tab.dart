@@ -97,7 +97,7 @@ class _ModListPageState extends State<ModListPage> with AutomaticKeepAliveClient
                   height: 70,
                   width: 200,
                   child: DropdownMenu(
-                    initialSelection: _modManager.category,
+                    initialSelection: _modManager.filter,
                     inputDecorationTheme: InputDecorationTheme(
                       isDense: true,
                       constraints: BoxConstraints.tight(const Size.fromHeight(50)),
@@ -105,12 +105,12 @@ class _ModListPageState extends State<ModListPage> with AutomaticKeepAliveClient
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),
-                    onSelected: (ModCategory? value) {
-                      _modManager.category = value!;
+                    onSelected: (ModFilter? value) {
+                      _modManager.filter = value!;
                     },
                     dropdownMenuEntries: UnmodifiableListView(
-                      ModCategory.values.map((ModCategory cat) =>
-                          DropdownMenuEntry(value: cat, label: cat.name)),
+                      ModFilter.values.map((ModFilter filter) =>
+                          DropdownMenuEntry(value: filter, label: filter.name)),
                     ),
                     focusNode: _dropdownFocusNode,
                   ),
