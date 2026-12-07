@@ -105,7 +105,7 @@ class Parser {
   }
 
   void _createSummary() {
-    final bepInExLine = RegExp(r'^BepInEx \d+\.\d+\.\d+.\d+');
+    final bepInExLine = RegExp(r'^BepInEx \d+\.\d+\.\d+\.\d+');
     final unityLine = RegExp(r'^Running under Unity');
     final patcherLine = RegExp(r'^Loaded \d+ patcher method from \[.*\]');
     final pluginsLine = RegExp(r'^\d+ plugins to load$');
