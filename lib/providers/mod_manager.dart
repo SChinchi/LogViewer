@@ -83,11 +83,12 @@ class ModManager extends ChangeNotifier {
   // but refer to the same manifest name.
   final _nameToMod = <String, List<Mod>>{};
 
-  ModIssueCounts _issueCounts = (deprecated: 0, old: 0, problematic: 0, ai: 0);
   /// The cached [ModIssueCounts] for the current mod list.
   ModIssueCounts get issueCounts => _issueCounts;
+  ModIssueCounts _issueCounts = (deprecated: 0, old: 0, problematic: 0, ai: 0);
 
-  var _filter = ModFilter.All;
+  /// The filter applied to [mods] when calculating [filteredMods].
+  ModFilter get filter => _filter;
   set filter(ModFilter value)
   {
     if (_filter == value) {
@@ -96,9 +97,15 @@ class ModManager extends ChangeNotifier {
     _filter = value;
     _recalculateFilteredMods();
   }
-  ModFilter get filter => _filter;
+  var _filter = ModFilter.All;
 
-  var _searchString = RegExp('', caseSensitive: false);
+  /// The regular expression used to filter [mods] by name.
+  ///
+  /// When updated to a different value [filteredMods] is recalculated.
+  ///
+  /// If the expression is invalid when setting it, the previous value remains
+  /// active.
+  String get searchString => _searchString.pattern;
   set searchString(String value) {
     if (value != _searchString.pattern) {
       try {
@@ -109,7 +116,7 @@ class ModManager extends ChangeNotifier {
       }
     }
   }
-  String get searchString => _searchString.pattern;
+  var _searchString = RegExp('', caseSensitive: false);
 
   bool _passesFilter(Mod mod) {
     if (_filter == ModFilter.All

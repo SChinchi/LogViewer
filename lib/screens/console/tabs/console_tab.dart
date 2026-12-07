@@ -86,7 +86,7 @@ class _ConsolePageState extends State<ConsolePage> with AutomaticKeepAliveClient
                           max: Constants.logSeverity.length.toDouble() - 1,
                           divisions: Constants.logSeverity.length - 1,
                           onChanged: (value) {
-                            _consoleManager.setSeverity(value.round());
+                            _consoleManager.severity = value.round();
                           },
                         ),
                         Padding(

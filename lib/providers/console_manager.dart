@@ -107,17 +107,17 @@ class ConsoleManager extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Updates the severity filter and recalculates [filteredEvents] if changed.
-  void setSeverity(int num) {
+  /// The current event severity filter.
+  ///
+  /// When updated to a different value [filteredEvents] is recalculated.
+  int get severity => _severity;
+  set severity(int num) {
     if (_severity == num) {
       return;
     }
     _severity = num;
     _recalculateFilteredEvents();
   }
-
-  /// The current event severity filter.
-  int get severity => _severity;
 
   bool _tryUpdateExcludeFilter(String text) {
     _excludeFilter.update(text);
